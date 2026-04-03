@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Espécies Endêmicas de São Tomé e Príncipe - Jogo de Combinação</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a472a 0%, #0e2a1a 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(46, 67, 35, 0.85);
+            backdrop-filter: blur(3px);
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 1px solid #d4af37;
+        }
+
+        h1 {
+            text-align: center;
+            color: #FFD966;
+            font-size: 1.8rem;
+            margin: 0 0 8px 0;
+            text-shadow: 2px 2px 0 #2c5a2a;
+            letter-spacing: 1px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #e9f5db;
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #2e4323;
+            padding: 12px 24px;
+            border-radius: 60px;
+            margin-bottom: 24px;
+            color: #FFE8C5;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .stat {
+            background: #1f2f17;
+            padding: 5px 18px;
+            border-radius: 40px;
+            display: flex;
+            gap: 8px;
+            align-items: baseline;
+        }
+
+        .stat span:first-child {
+            font-size: 0.8rem;
+            color: #FFD966;
+        }
+
+        .stat span:last-child {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f5f5dc;
+            margin-left: 8px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            aspect-ratio: 1 / 1;
+            background: #fef3c7;
+            background-image: radial-gradient(circle at 25% 35%, rgba(255,215,130,0.4) 2%, transparent 2.5%);
+            background-size: 18px 18px;
+            border-radius: 24px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 0 #7a5a2e;
+            transform: translateY(-2px);
+            border: 2px solid #efcd81;
+            padding: 8px;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 0 #7a5a2e;
+        }
+
+        /* estado virado */
+        .card.flipped {
+            background: #ffe6b3;
+            background: linear-gradient(145deg, #fff2d0, #ffdead);
+            border: 2px solid #f5bc70;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transform: scale(0.98);
+            cursor: default;
+        }
+
+        .card.matched {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.9);
+            transition: visibility 0.2s, opacity 0.2s;
+            box-shadow: none;
+        }
+
+        .card-front {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card.flipped .card-front {
+            display: flex;
+        }
+
+        .card.flipped .card-back {
+            display: none;
+        }
+
+        .card-back {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emoji-big {
+            font-size: 3rem;
+        }
+
+        .species-name {
+            font-size: 0.75rem;
+            font-weight: 800;
+            background: #2c4722c9;
+            color: #f9eec1;
+            padding: 4px 8px;
+            border-radius: 40px;
+            margin-top: 5px;
+        }
+
+        .card.flipped .species-name {
+            background: #4a6b38;
+            color: white;
+        }
+
+        .question-icon {
+            font-size: 2.8rem;
+            filter: drop-shadow(2px 2px 0px #aa8b4c);
+        }
+
+        button {
+            background: #d4af37;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: #1e3a1e;
+            cursor: pointer;
+            transition: 0.1s linear;
+            font-family: inherit;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 4px 0 #7a5a2e;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #7a5a2e;
+        }
+
+        .message-area {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffecb3;
+            background: #1f3b1a80;
+            border-radius: 30px;
+            padding: 8px;
+        }
+
+        @media (max-width: 650px) {
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 10px;
+            }
+            .emoji-big {
+                font-size: 2.2rem;
+            }
+            .species-name {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>🌿 COMBINAÇÃO ENDÊMICA 🌴</h1>
+    <div class="sub">Espécies únicas de São Tomé e Príncipe | Encontre os pares</div>
+
+    <div class="stats">
+        <div class="stat"><span>🔁 Tentativas</span><span id="attempts">0</span></div>
+        <div class="stat"><span>✅ Pares encontrados</span><span id="matched">0</span></div>
+        <div class="stat"><span>⏱️ Tempo</span><span id="timer">00:00</span></div>
+    </div>
+
+    <div class="grid" id="gameGrid"></div>
+
+    <button id="resetBtn">🌀 Nova Floresta</button>
+    <div id="message" class="message-area"></div>
+</div>
+
+<script>
+    // ----- ESPÉCIES ENDÊMICAS DE SÃO TOMÉ E PRÍNCIPE (8 pares = 16 cartas)
+    const speciesData = [
+        { name: "Tordo-de-são-tomé", emoji: "🐦‍⬛", desc: "Turdus olivaceofuscus" },
+        { name: "Beija-flor-de-são-tomé", emoji: "🐦", desc: "Amazilia thomensis" },
+        { name: "Cágado-de-castanho", emoji: "🐢", desc: "Pelusios castaneus" },
+        { name: "Rã arlequim", emoji: "🐸", desc: "Leptopelis palmatus" },
+        { name: "Begônia endêmica", emoji: "🌺", desc: "Begonia baccata" },
+        { name: "Pombo-oliváceo", emoji: "🕊️", desc: "Columba arquatrix" },
+        { name: "Lagarto-de-são-tomé", emoji: "🦎", desc: "Hemidactylus principensis" },
+        { name: "Morcego-fruteiro", emoji: "🦇", desc: "Myonycteris brachycephala" }
+    ];
+
+    let gameCards = [];        // array de objetos { id, speciesIndex, matched, flipped }
+    let cardElements = [];
+    let lockBoard = false;
+    let firstCard = null, secondCard = null;
+    let attempts = 0;
+    let matchedPairs = 0;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let gameStarted = false;    // primeiro clique inicia o timer
+
+    const grid = document.getElementById('gameGrid');
+    const attemptsSpan = document.getElementById('attempts');
+    const matchedSpan = document.getElementById('matched');
+    const timerSpan = document.getElementById('timer');
+    const resetBtn = document.getElementById('resetBtn');
+    const messageDiv = document.getElementById('message');
+
+    // Função para formatar tempo mm:ss
+    function formatTime(sec) {
+        const mins = Math.floor(sec / 60);
+        const remainingSec = sec % 60;
+        return `${mins.toString().padStart(2, '0')}:${remainingSec.toString().padStart(2, '0')}`;
+    }
+
+    function updateUI() {
+        attemptsSpan.innerText = attempts;
+        matchedSpan.innerText = matchedPairs;
+        timerSpan.innerText = formatTime(timerSeconds);
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timerSeconds++;
+            timerSpan.innerText = formatTime(timerSeconds);
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function resetGame() {
+        // para timer se estiver rodando
+        stopTimer();
+        gameStarted = false;
+        timerSeconds = 0;
+        attempts = 0;
+        matchedPairs = 0;
+        updateUI();
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+        messageDiv.innerHTML = '';
+        initGame();
+    }
+
+    // embaralhamento Fisher-Yates
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function buildCardArray() {
+        let cards = [];
+        for (let i = 0; i < speciesData.length; i++) {
+            // cada espécie gera duas cartas (par)
+            cards.push({ id: Math.random(), speciesIndex: i, matched: false, flipped: false });
+            cards.push({ id: Math.random(), speciesIndex: i, matched: false, flipped: false });
+        }
+        return shuffleArray(cards);
+    }
+
+    function renderBoard() {
+        grid.innerHTML = '';
+        cardElements = [];
+        gameCards.forEach((card, idx) => {
+            const species = speciesData[card.speciesIndex];
+            const cardDiv = document.createElement('div');
+            cardDiv.classList.add('card');
+            if (card.flipped) cardDiv.classList.add('flipped');
+            if (card.matched) cardDiv.classList.add('matched');
+
+            // back (verso)
+            const backDiv = document.createElement('div');
+            backDiv.classList.add('card-back');
+            backDiv.innerHTML = `<div class="question-icon">🌿❓</div><div class="species-name">???</div>`;
+
+            // front (frente com info)
+            const frontDiv = document.createElement('div');
+            frontDiv.classList.add('card-front');
+            frontDiv.innerHTML = `
+                <div class="emoji-big">${species.emoji}</div>
+                <div class="species-name">${species.name}</div>
+                <div style="font-size:0.65rem; opacity:0.8;">${species.desc}</div>
+            `;
+
+            cardDiv.appendChild(backDiv);
+            cardDiv.appendChild(frontDiv);
+
+            cardDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (lockBoard) return;
+                if (card.matched) return;
+                if (card.flipped) return; // já virada
+                if (!gameStarted) {
+                    gameStarted = true;
+                    startTimer();
+                }
+                flipCard(idx);
+            });
+
+            grid.appendChild(cardDiv);
+            cardElements.push(cardDiv);
+        });
+    }
+
+    function flipCard(index) {
+        const card = gameCards[index];
+        if (card.flipped || card.matched) return;
+
+        card.flipped = true;
+        updateCardDisplay(index);
+
+        if (firstCard === null) {
+            firstCard = { index, speciesIndex: card.speciesIndex, element: cardElements[index] };
+        } else if (secondCard === null && firstCard.index !== index) {
+            secondCard = { index, speciesIndex: card.speciesIndex, element: cardElements[index] };
+            lockBoard = true;
+            attempts++;
+            updateUI();
+            checkMatch();
+        }
+    }
+
+    function updateCardDisplay(index) {
+        const card = gameCards[index];
+        const el = cardElements[index];
+        if (card.matched) {
+            el.classList.add('matched');
+            el.classList.remove('flipped');
+        } else if (card.flipped) {
+            el.classList.add('flipped');
+        } else {
+            el.classList.remove('flipped');
+        }
+    }
+
+    function checkMatch() {
+        const card1 = gameCards[firstCard.index];
+        const card2 = gameCards[secondCard.index];
+
+        if (card1.speciesIndex === card2.speciesIndex) {
+            // Match!
+            card1.matched = true;
+            card2.matched = true;
+            card1.flipped = false; // não precisa manter flipped, pois fica matched (invisível)
+            card2.flipped = false;
+            updateCardDisplay(firstCard.index);
+            updateCardDisplay(secondCard.index);
+            matchedPairs++;
+            matchedSpan.innerText = matchedPairs;
+
+            // limpar seleção
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+
+            // verificar vitória
+            if (matchedPairs === speciesData.length) {
+                stopTimer();
+                messageDiv.innerHTML = `🎉✨ PARABÉNS! Você completou a floresta em ${attempts} tentativas e ${formatTime(timerSeconds)}! ✨🎉<br>🐚 Conheceu as espécies únicas de São Tomé e Príncipe!`;
+                gameStarted = false;
+            }
+        } else {
+            // sem match, desvirar após breve delay
+            setTimeout(() => {
+                // se alguma carta foi resetada entretanto (reset durante animação)
+                if (!gameCards[firstCard.index] || !gameCards[secondCard.index]) return;
+                gameCards[firstCard.index].flipped = false;
+                gameCards[secondCard.index].flipped = false;
+                updateCardDisplay(firstCard.index);
+                updateCardDisplay(secondCard.index);
+                firstCard = null;
+                secondCard = null;
+                lockBoard = false;
+            }, 700);
+        }
+    }
+
+    function initGame() {
+        gameCards = buildCardArray();
+        matchedPairs = 0;
+        attempts = 0;
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+        if (!gameStarted) timerSeconds = 0;
+        updateUI();
+        renderBoard();
+        messageDiv.innerHTML = '🌱 Clique nas cartas e descubra os pares! 🌱';
+        // se o timer nao estiver ativo mas o jogo foi resetado, para timer
+        if (timerInterval) stopTimer();
+        gameStarted = false;
+    }
+
+    resetBtn.addEventListener('click', () => {
+        resetGame();
+    });
+
+    // inicializar jogo
+    initGame();
+</script>
+</body>
+</html>
